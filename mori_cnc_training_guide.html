@@ -1,0 +1,520 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--accent:#1a6fd4;--accent2:#0e4fa0;--success:#1d9e75;--warn:#BA7517;--danger:#A32D2D;--gap:16px}
+body{font-family:var(--font-sans,"Anthropic Sans",sans-serif)}
+
+.wrap{display:flex;gap:0;min-height:520px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);overflow:hidden;background:var(--color-background-primary)}
+
+.sidebar{width:210px;flex-shrink:0;border-right:0.5px solid var(--color-border-tertiary);background:var(--color-background-secondary);padding:12px 0;display:flex;flex-direction:column}
+
+.sidebar-title{font-size:11px;font-weight:500;color:var(--color-text-secondary);letter-spacing:.06em;text-transform:uppercase;padding:0 14px 10px}
+
+.nav-btn{display:flex;align-items:center;gap:9px;padding:9px 14px;font-size:13px;font-weight:400;color:var(--color-text-secondary);cursor:pointer;border:none;background:none;text-align:left;width:100%;transition:background .15s,color .15s;border-left:2.5px solid transparent}
+.nav-btn i{font-size:16px;flex-shrink:0}
+.nav-btn:hover{background:var(--color-background-primary);color:var(--color-text-primary)}
+.nav-btn.active{background:var(--color-background-primary);color:var(--accent);border-left-color:var(--accent);font-weight:500}
+
+.content{flex:1;overflow-y:auto;padding:24px 28px;max-height:520px}
+.section{display:none}
+.section.active{display:block;animation:fadeIn .25s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+.sec-header{display:flex;align-items:center;gap:10px;margin-bottom:20px;padding-bottom:14px;border-bottom:0.5px solid var(--color-border-tertiary)}
+.sec-icon{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.sec-icon.blue{background:#E6F1FB;color:#185FA5}
+.sec-icon.teal{background:#E1F5EE;color:#0F6E56}
+.sec-icon.amber{background:#FAEEDA;color:#854F0B}
+.sec-icon.purple{background:#EEEDFE;color:#534AB7}
+.sec-icon.coral{background:#FAECE7;color:#993C1D}
+.sec-icon.green{background:#EAF3DE;color:#3B6D11}
+
+@media(prefers-color-scheme:dark){
+  .sec-icon.blue{background:#0C447C;color:#B5D4F4}
+  .sec-icon.teal{background:#085041;color:#9FE1CB}
+  .sec-icon.amber{background:#633806;color:#FAC775}
+  .sec-icon.purple{background:#3C3489;color:#CECBF6}
+  .sec-icon.coral{background:#712B13;color:#F5C4B3}
+  .sec-icon.green{background:#27500A;color:#C0DD97}
+}
+
+.sec-title{font-size:17px;font-weight:500;color:var(--color-text-primary)}
+.sec-sub{font-size:12px;color:var(--color-text-secondary);margin-top:2px}
+
+.steps{display:flex;flex-direction:column;gap:10px;margin-bottom:20px}
+.step{display:flex;gap:12px;align-items:flex-start;padding:11px 14px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-tertiary);background:var(--color-background-secondary);transition:border-color .2s}
+.step:hover{border-color:var(--color-border-secondary)}
+.step-num{width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font-size:12px;font-weight:500;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.step-body{flex:1}
+.step-title{font-size:13px;font-weight:500;color:var(--color-text-primary);margin-bottom:2px}
+.step-detail{font-size:12px;color:var(--color-text-secondary);line-height:1.55}
+code{font-family:var(--font-mono);font-size:12px;background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);padding:1px 5px;border-radius:4px;color:var(--color-text-primary)}
+
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px}
+.card{padding:12px 14px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-tertiary);background:var(--color-background-secondary)}
+.card-label{font-size:11px;font-weight:500;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
+.card-val{font-size:13px;font-weight:500;color:var(--color-text-primary);line-height:1.5}
+
+.info-box{border-radius:var(--border-radius-md);padding:11px 14px;font-size:12px;line-height:1.6;margin-bottom:12px;display:flex;gap:10px;align-items:flex-start}
+.info-box i{font-size:16px;margin-top:1px;flex-shrink:0}
+.info-box.blue{background:#E6F1FB;color:#185FA5;border:0.5px solid #85B7EB}
+.info-box.amber{background:#FAEEDA;color:#854F0B;border:0.5px solid #EF9F27}
+.info-box.red{background:#FCEBEB;color:#A32D2D;border:0.5px solid #F09595}
+.info-box.teal{background:#E1F5EE;color:#0F6E56;border:0.5px solid #5DCAA5}
+@media(prefers-color-scheme:dark){
+  .info-box.blue{background:#042C53;color:#85B7EB;border-color:#185FA5}
+  .info-box.amber{background:#412402;color:#FAC775;border-color:#854F0B}
+  .info-box.red{background:#501313;color:#F09595;border-color:#A32D2D}
+  .info-box.teal{background:#04342C;color:#9FE1CB;border-color:#0F6E56}
+}
+
+.diagram-wrap{margin:18px 0;background:var(--color-background-secondary);border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-tertiary);overflow:hidden}
+.diagram-wrap svg{display:block;width:100%}
+
+/* G-code table */
+.gcode-table{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:16px}
+.gcode-table th{background:var(--color-background-secondary);padding:8px 12px;text-align:left;font-weight:500;font-size:11px;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:.05em;border-bottom:0.5px solid var(--color-border-tertiary)}
+.gcode-table td{padding:9px 12px;border-bottom:0.5px solid var(--color-border-tertiary);color:var(--color-text-primary);vertical-align:top;line-height:1.5}
+.gcode-table tr:last-child td{border-bottom:none}
+.gcode-table tr:hover td{background:var(--color-background-secondary)}
+.badge{display:inline-block;font-size:10px;font-weight:500;padding:2px 7px;border-radius:99px;letter-spacing:.03em}
+.badge.blue{background:#E6F1FB;color:#185FA5}
+.badge.teal{background:#E1F5EE;color:#0F6E56}
+.badge.amber{background:#FAEEDA;color:#854F0B}
+.badge.purple{background:#EEEDFE;color:#534AB7}
+@media(prefers-color-scheme:dark){
+  .badge.blue{background:#042C53;color:#B5D4F4}
+  .badge.teal{background:#04342C;color:#9FE1CB}
+  .badge.amber{background:#412402;color:#FAC775}
+  .badge.purple{background:#26215C;color:#CECBF6}
+}
+
+/* Axis animation */
+.axis-anim{position:relative;width:100%;height:110px;margin:16px 0;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-tertiary);background:var(--color-background-secondary);overflow:hidden;display:flex;align-items:center;justify-content:center}
+.axis-label{font-size:12px;color:var(--color-text-secondary);text-align:center;position:absolute;bottom:10px;width:100%}
+
+/* Offset direction visual */
+.offset-viz{display:flex;gap:0;margin:14px 0;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-tertiary);overflow:hidden}
+.offset-side{flex:1;padding:12px;text-align:center;font-size:12px}
+.offset-side.mai{background:#FAEEDA;color:#854F0B}
+.offset-side.sup{background:#E6F1FB;color:#185FA5}
+.offset-side-title{font-size:11px;font-weight:500;margin-bottom:6px;text-transform:uppercase;letter-spacing:.05em}
+.offset-arrow{font-size:18px;margin:4px 0}
+.offset-mid{width:50px;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:var(--color-background-secondary);border-left:0.5px solid var(--color-border-tertiary);border-right:0.5px solid var(--color-border-tertiary);font-size:10px;color:var(--color-text-secondary);text-align:center;padding:8px 4px;line-height:1.4}
+@media(prefers-color-scheme:dark){
+  .offset-side.mai{background:#412402;color:#FAC775}
+  .offset-side.sup{background:#042C53;color:#85B7EB}
+}
+
+/* stepper */
+.stepper-dots{display:flex;gap:6px;margin-bottom:16px}
+.stepper-dot{width:8px;height:8px;border-radius:50%;background:var(--color-border-secondary);transition:background .2s}
+.stepper-dot.active{background:var(--accent)}
+.stepper-nav{display:flex;gap:8px;margin-top:14px}
+.stepper-btn{padding:6px 14px;font-size:12px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-primary);cursor:pointer;transition:background .15s}
+.stepper-btn:hover{background:var(--color-background-secondary)}
+.stepper-btn:disabled{opacity:.35;cursor:default}
+.stepper-content{display:none}
+.stepper-content.active{display:block;animation:fadeIn .2s ease}
+
+.h3{font-size:14px;font-weight:500;color:var(--color-text-primary);margin:16px 0 8px}
+.desc{font-size:13px;color:var(--color-text-secondary);line-height:1.65;margin-bottom:10px}
+</style>
+
+<h2 class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">คู่มือการใช้งาน CNC Mori Seiki MT2000A1</h2>
+
+<div class="wrap">
+  <nav class="sidebar">
+    <div class="sidebar-title">MT2000A1 Guide</div>
+    <button class="nav-btn active" onclick="goSection('tool-change')" id="nb-tool-change">
+      <i class="ti ti-replace" aria-hidden="true"></i>เปลี่ยนทูล
+    </button>
+    <button class="nav-btn" onclick="goSection('set-tool')" id="nb-set-tool">
+      <i class="ti ti-settings-2" aria-hidden="true"></i>เซ็ตทูล
+    </button>
+    <button class="nav-btn" onclick="goSection('wcs')" id="nb-wcs">
+      <i class="ti ti-crosshair" aria-hidden="true"></i>เซ็ต WCS
+    </button>
+    <button class="nav-btn" onclick="goSection('offset')" id="nb-offset">
+      <i class="ti ti-arrows-horizontal" aria-hidden="true"></i>ทิศทาง Offset
+    </button>
+    <button class="nav-btn" onclick="goSection('keyway')" id="nb-keyway">
+      <i class="ti ti-tool" aria-hidden="true"></i>Keyway Tool
+    </button>
+    <button class="nav-btn" onclick="goSection('param')" id="nb-param">
+      <i class="ti ti-adjustments-horizontal" aria-hidden="true"></i>ปรับ Parameter
+    </button>
+    <button class="nav-btn" onclick="goSection('parts')" id="nb-parts">
+      <i class="ti ti-hand-grab" aria-hidden="true"></i>Parts Catcher
+    </button>
+    <button class="nav-btn" onclick="goSection('taper')" id="nb-taper">
+      <i class="ti ti-angle" aria-hidden="true"></i>งานเตเปอร์
+    </button>
+    <button class="nav-btn" onclick="goSection('gcode')" id="nb-gcode">
+      <i class="ti ti-code" aria-hidden="true"></i>G-Code Reference
+    </button>
+  </nav>
+
+  <div class="content">
+
+    <!-- 1. เปลี่ยนทูล -->
+    <div class="section active" id="section-tool-change">
+      <div class="sec-header">
+        <div class="sec-icon blue"><i class="ti ti-replace" aria-hidden="true"></i></div>
+        <div><div class="sec-title">การเปลี่ยนทูล</div><div class="sec-sub">Tool Change & B-Axis Setup</div></div>
+      </div>
+      <div class="info-box blue"><i class="ti ti-info-circle" aria-hidden="true"></i><span>เครื่อง MT2000A1 ใช้คำสั่ง <code>T____</code> เรียกทูล และ <code>G361</code> ควบคุมแกน B</span></div>
+
+      <div class="h3">วิธีเปลี่ยนทูล (แบบที่ 1 — ไม่ขยับแกน B)</div>
+      <div class="steps">
+        <div class="step"><div class="step-num">1</div><div class="step-body"><div class="step-title">เรียกทูล</div><div class="step-detail">พิมพ์หมายเลขทูล เช่น <code>T1001</code> แล้ว EOB</div></div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-body"><div class="step-title">สั่งเปลี่ยน</div><div class="step-detail">พิมพ์ <code>G361</code> เพื่อเปลี่ยนทูล โดยแกน B คงที่</div></div></div>
+      </div>
+
+      <div class="h3">วิธีเปลี่ยนทูลพร้อมปรับแกน B (แบบที่ 2)</div>
+      <div class="steps">
+        <div class="step"><div class="step-num">1</div><div class="step-body"><div class="step-title">เรียกทูล + กำหนดมุม B</div><div class="step-detail"><code>T1001</code> จากนั้น <code>G361 B-90.0</code> หรือ B ที่ต้องการ</div></div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-body"><div class="step-title">กำหนดค่า D</div><div class="step-detail"><code>D0.</code> = มิลลิ่ง &nbsp;|&nbsp; <code>D1.</code> = กลึง &nbsp;|&nbsp; <code>D2.</code> = กลึงอีกด้าน</div></div></div>
+      </div>
+
+      <div class="info-box amber"><i class="ti ti-alert-triangle" aria-hidden="true"></i><span>ถ้าจะ<strong>เปิดหัวมิลลิ่ง</strong> ต้องล็อคสปินเดิลก่อนทุกครั้ง</span></div>
+
+      <div class="diagram-wrap">
+        <svg viewBox="0 0 580 160" xmlns="http://www.w3.org/2000/svg">
+          <defs><marker id="ar1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+          <!-- B=0 -->
+          <g>
+            <rect x="30" y="30" width="120" height="44" rx="8" fill="#E6F1FB" stroke="#85B7EB" stroke-width="0.5"/>
+            <text x="90" y="52" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="500" fill="#185FA5">B = 0°</text>
+            <text x="90" y="68" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#378ADD">กลึงตรง</text>
+          </g>
+          <line x1="150" y1="52" x2="200" y2="52" stroke="var(--color-border-secondary)" stroke-width="0.5" marker-end="url(#ar1)"/>
+          <!-- B=-90 -->
+          <g>
+            <rect x="210" y="30" width="130" height="44" rx="8" fill="#E1F5EE" stroke="#5DCAA5" stroke-width="0.5"/>
+            <text x="275" y="52" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="500" fill="#0F6E56">B = -90°</text>
+            <text x="275" y="68" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#1D9E75">มิลลิ่งแนวตั้ง</text>
+          </g>
+          <line x1="340" y1="52" x2="390" y2="52" stroke="var(--color-border-secondary)" stroke-width="0.5" marker-end="url(#ar1)"/>
+          <!-- D values -->
+          <g>
+            <rect x="400" y="14" width="100" height="34" rx="6" fill="#EEEDFE" stroke="#AFA9EC" stroke-width="0.5"/>
+            <text x="450" y="31" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#534AB7">D0 = มิลลิ่ง</text>
+            <rect x="400" y="55" width="100" height="34" rx="6" fill="#FAEEDA" stroke="#EF9F27" stroke-width="0.5"/>
+            <text x="450" y="72" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#854F0B">D1 = กลึง</text>
+            <rect x="400" y="96" width="100" height="34" rx="6" fill="#FAECE7" stroke="#F0997B" stroke-width="0.5"/>
+            <text x="450" y="113" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#993C1D">D2 = กลึงอีกด้าน</text>
+          </g>
+          <text x="290" y="140" text-anchor="middle" font-size="11" fill="var(--color-text-secondary)">G49 = กลับ Home | G43 H0xx = เช็คค่าดอก</text>
+        </svg>
+      </div>
+    </div>
+
+    <!-- 2. เซ็ตทูล -->
+    <div class="section" id="section-set-tool">
+      <div class="sec-header">
+        <div class="sec-icon teal"><i class="ti ti-settings-2" aria-hidden="true"></i></div>
+        <div><div class="sec-title">การเซ็ตทูล</div><div class="sec-sub">Tool Presetting with Probe</div></div>
+      </div>
+
+      <div class="stepper-dots" id="setdots"></div>
+      <div id="set-stepper">
+        <div class="stepper-content active" id="ss0">
+          <div class="step"><div class="step-num">1</div><div class="step-body"><div class="step-title">เรียกทูล และปรับแกน B</div><div class="step-detail">เรียก T-number ที่ต้องการ แล้วกด <code>G361 B-90.0</code> เพื่อหันหัวสำหรับเซ็ต</div></div></div>
+          <div class="info-box blue"><i class="ti ti-bulb" aria-hidden="true"></i><span>แกน A จะใช้ handle ได้ ต้องกดให้ไฟที่ตำแหน่ง <strong>zero</strong> หายไปก่อน</span></div>
+        </div>
+        <div class="stepper-content" id="ss1">
+          <div class="step"><div class="step-num">2</div><div class="step-body"><div class="step-title">เรียกตัว Probe มา</div><div class="step-detail">เรียก Probe tool เข้ามาในตำแหน่งพร้อมวัด</div></div></div>
+          <div class="step"><div class="step-num">3</div><div class="step-body"><div class="step-title">นำปลายดอกไปเซ็ต</div><div class="step-detail">นำดอกมาแตะที่ตัว Probe จากนั้นกด <code>IMPORT</code> แล้วเลือกประเภทเครื่องมือ เช่น Endmill</div></div></div>
+        </div>
+        <div class="stepper-content" id="ss2">
+          <div class="step"><div class="step-num">4</div><div class="step-body"><div class="step-title">เก็บทุกอย่าง</div><div class="step-detail">กด Save / Store เพื่อบันทึกค่า offset ของทูล</div></div></div>
+          <div class="step"><div class="step-num">5</div><div class="step-body"><div class="step-title">ใส่ค่า R (Radius)</div><div class="step-detail">ใส่ค่ารัศมีของดอก เช่น ดอก Ø6 → ใส่ <code>R = 3</code></div></div></div>
+          <div class="info-box teal"><i class="ti ti-check-circle" aria-hidden="true"></i><span>เสร็จสิ้นการเซ็ตทูล — ทูลพร้อมใช้งาน</span></div>
+        </div>
+      </div>
+      <div class="stepper-nav">
+        <button class="stepper-btn" id="ss-prev" onclick="stepNav('set',-1)" disabled>← ก่อนหน้า</button>
+        <button class="stepper-btn" id="ss-next" onclick="stepNav('set',1)">ถัดไป →</button>
+      </div>
+    </div>
+
+    <!-- 3. WCS -->
+    <div class="section" id="section-wcs">
+      <div class="sec-header">
+        <div class="sec-icon purple"><i class="ti ti-crosshair" aria-hidden="true"></i></div>
+        <div><div class="sec-title">การเซ็ต WCS (Work Coordinate System)</div><div class="sec-sub">ต้องเซ็ตทั้ง 2 หัว</div></div>
+      </div>
+      <div class="info-box amber"><i class="ti ti-alert-triangle" aria-hidden="true"></i><span>การเซ็ต WCS ต้องทำทั้ง <strong>หัว Main</strong> และ <strong>หัว Sub</strong> ทุกครั้ง ห้ามลืม!</span></div>
+
+      <div class="h3">ขั้นตอนเซ็ต WCS หัว 1 (Main Spindle)</div>
+      <div class="steps">
+        <div class="step"><div class="step-num">1</div><div class="step-body"><div class="step-title">เรียกทูลและปรับแกน B</div><div class="step-detail">เรียกทูลที่ต้องการ แล้วปรับ <code>B = 0.0</code></div></div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-body"><div class="step-title">เช็คค่า Offset</div><div class="step-detail">เรียก <code>G43 H00.</code> เพื่อตรวจค่า offset จากนั้น Reset ด้วย <code>G49</code></div></div></div>
+        <div class="step"><div class="step-num">3</div><div class="step-body"><div class="step-title">นำดอกมาแตะงาน</div><div class="step-detail">Touch off ชิ้นงานเพื่อหาจุด Zero</div></div></div>
+        <div class="step"><div class="step-num">4</div><div class="step-body"><div class="step-title">ออฟเซ็ตเข้า Center</div><div class="step-detail">ออฟเซ็ตเข้าไปครึ่งของดอก เพื่อให้ได้ Center จริง แล้วกด <code>Set</code><br/>หรือใส่ค่า R ลงตรงๆ เช่น ดอก Ø6 → ค่า <code>+3</code> (Main) / <code>-3</code> (Sub) แล้วกด <code>+Input</code></div></div></div>
+      </div>
+
+      <div class="diagram-wrap">
+        <svg viewBox="0 0 580 140" xmlns="http://www.w3.org/2000/svg">
+          <defs><marker id="ar2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+          <!-- Spindle Main -->
+          <rect x="30" y="20" width="130" height="50" rx="8" fill="#EEEDFE" stroke="#AFA9EC" stroke-width="0.5"/>
+          <text x="95" y="43" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="500" fill="#534AB7">Main Spindle</text>
+          <text x="95" y="62" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#7F77DD">หัว 1</text>
+          <!-- Workpiece -->
+          <rect x="215" y="35" width="150" height="30" rx="4" fill="#D3D1C7" stroke="#888780" stroke-width="0.5"/>
+          <text x="290" y="50" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#444441">ชิ้นงาน</text>
+          <!-- Spindle Sub -->
+          <rect x="420" y="20" width="130" height="50" rx="8" fill="#E6F1FB" stroke="#85B7EB" stroke-width="0.5"/>
+          <text x="485" y="43" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="500" fill="#185FA5">Sub Spindle</text>
+          <text x="485" y="62" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#378ADD">หัว 2</text>
+          <!-- Arrows -->
+          <line x1="160" y1="50" x2="213" y2="50" stroke="#7F77DD" stroke-width="1" marker-end="url(#ar2)"/>
+          <line x1="365" y1="50" x2="418" y2="50" stroke="#378ADD" stroke-width="1" marker-end="url(#ar2)"/>
+          <!-- Labels below -->
+          <text x="95" y="100" text-anchor="middle" font-size="11" fill="#534AB7">Main: ใส่ค่า R = +3</text>
+          <text x="95" y="115" text-anchor="middle" font-size="11" fill="#7F77DD">(ค่าบวก)</text>
+          <text x="485" y="100" text-anchor="middle" font-size="11" fill="#185FA5">Sub: ใส่ค่า R = -3</text>
+          <text x="485" y="115" text-anchor="middle" font-size="11" fill="#378ADD">(ค่าลบ)</text>
+          <line x1="290" y1="70" x2="290" y2="130" stroke="var(--color-border-tertiary)" stroke-width="0.5" stroke-dasharray="4 3"/>
+          <text x="290" y="116" text-anchor="middle" font-size="11" fill="var(--color-text-secondary)">Zero</text>
+        </svg>
+      </div>
+    </div>
+
+    <!-- 4. Offset Direction -->
+    <div class="section" id="section-offset">
+      <div class="sec-header">
+        <div class="sec-icon amber"><i class="ti ti-arrows-horizontal" aria-hidden="true"></i></div>
+        <div><div class="sec-title">ทิศทาง Offset</div><div class="sec-sub">Mai Spindle vs Sub Spindle</div></div>
+      </div>
+      <div class="desc">ทิศทางของค่า + / − ระหว่าง Main และ Sub Spindle <strong>สลับกัน</strong> ต้องระวังให้ดี</div>
+
+      <div class="offset-viz">
+        <div class="offset-side mai">
+          <div class="offset-side-title">Main Spindle</div>
+          <div class="offset-arrow">← ➕</div>
+          <div style="font-size:11px">ค่า <strong>+</strong> = ขยับเข้าหา Spindle</div>
+          <div style="margin-top:6px;font-size:11px">ค่า <strong>−</strong> = ออกห่าง Spindle</div>
+        </div>
+        <div class="offset-mid">Spindle<br/>Center</div>
+        <div class="offset-side sup">
+          <div class="offset-side-title">Sub Spindle</div>
+          <div class="offset-arrow">➕ →</div>
+          <div style="font-size:11px">ค่า <strong>+</strong> = ออกห่าง Spindle</div>
+          <div style="margin-top:6px;font-size:11px">ค่า <strong>−</strong> = ขยับเข้าหา Spindle</div>
+        </div>
+      </div>
+
+      <div class="diagram-wrap">
+        <svg viewBox="0 0 580 150" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="ar3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker>
+            <marker id="ar3r" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M8 1L2 5L8 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker>
+          </defs>
+          <!-- Spindle icons -->
+          <circle cx="90" cy="65" r="30" fill="#FAEEDA" stroke="#EF9F27" stroke-width="1"/>
+          <text x="90" y="60" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="500" fill="#854F0B">Main</text>
+          <text x="90" y="75" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#BA7517">Spindle</text>
+          <circle cx="490" cy="65" r="30" fill="#E6F1FB" stroke="#85B7EB" stroke-width="1"/>
+          <text x="490" y="60" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="500" fill="#185FA5">Sub</text>
+          <text x="490" y="75" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#378ADD">Spindle</text>
+          <!-- Workpiece center line -->
+          <rect x="250" y="50" width="80" height="30" rx="4" fill="#D3D1C7" stroke="#888780" stroke-width="0.5"/>
+          <text x="290" y="65" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#444441">งาน</text>
+          <!-- Offset arrows Mai -->
+          <line x1="120" y1="50" x2="245" y2="50" stroke="#EF9F27" stroke-width="1.5" marker-end="url(#ar3)"/>
+          <text x="180" y="43" text-anchor="middle" font-size="11" fill="#854F0B">Mai + เข้าหา</text>
+          <line x1="245" y1="78" x2="120" y2="78" stroke="#EF9F27" stroke-width="1" stroke-dasharray="4 3" marker-end="url(#ar3)"/>
+          <text x="180" y="92" text-anchor="middle" font-size="11" fill="#BA7517">Mai − ออกห่าง</text>
+          <!-- Offset arrows Sub -->
+          <line x1="335" y1="50" x2="458" y2="50" stroke="#378ADD" stroke-width="1.5" marker-end="url(#ar3)"/>
+          <text x="400" y="43" text-anchor="middle" font-size="11" fill="#185FA5">Sub + ออกห่าง</text>
+          <line x1="458" y1="78" x2="335" y2="78" stroke="#378ADD" stroke-width="1" stroke-dasharray="4 3" marker-end="url(#ar3)"/>
+          <text x="400" y="92" text-anchor="middle" font-size="11" fill="#378ADD">Sub − เข้าหา</text>
+          <text x="290" y="130" text-anchor="middle" font-size="11" fill="var(--color-text-secondary)">ทิศทางของ + / − สลับกันระหว่าง Main และ Sub Spindle</text>
+        </svg>
+      </div>
+    </div>
+
+    <!-- 5. Keyway -->
+    <div class="section" id="section-keyway">
+      <div class="sec-header">
+        <div class="sec-icon coral"><i class="ti ti-tool" aria-hidden="true"></i></div>
+        <div><div class="sec-title">การเซ็ต Keyway Tool</div><div class="sec-sub">Slot/Keyway Milling Setup</div></div>
+      </div>
+      <div class="steps">
+        <div class="step"><div class="step-num">1</div><div class="step-body"><div class="step-title">เซ็ต Probe เหมือนทูลปกติ</div><div class="step-detail">ทำการ Probe ดอก Keyway เหมือนกับ Endmill ทั่วไป</div></div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-body"><div class="step-title">ใส่ค่า Offset ที่ถูกต้อง</div><div class="step-detail">ดอก Keyway ขนาด <code>8 mm</code> → ใส่ค่า <code>8 mm</code> ในช่อง X (ค่าเป็นค่าบวก <code>+</code>)</div></div></div>
+        <div class="step"><div class="step-num">3</div><div class="step-body"><div class="step-title">กด +Input</div><div class="step-detail">กด <code>+Input</code> เพื่อบันทึกค่า offset</div></div></div>
+      </div>
+      <div class="info-box amber"><i class="ti ti-alert-triangle" aria-hidden="true"></i><span>ดอก Keyway ใส่ค่าเต็ม (ไม่ใช่ครึ่ง) และเป็น<strong>ค่าบวกเสมอ</strong></span></div>
+
+      <div class="cards">
+        <div class="card"><div class="card-label">Endmill Ø6</div><div class="card-val">ใส่ R = 3 (ครึ่งเส้นผ่านศูนย์กลาง)</div></div>
+        <div class="card"><div class="card-label">Keyway 8mm</div><div class="card-val">ใส่ X = 8 (เต็มขนาด, ค่าบวก)</div></div>
+      </div>
+    </div>
+
+    <!-- 6. Parameter -->
+    <div class="section" id="section-param">
+      <div class="sec-header">
+        <div class="sec-icon green"><i class="ti ti-adjustments-horizontal" aria-hidden="true"></i></div>
+        <div><div class="sec-title">การปรับ Parameter Presetter</div><div class="sec-sub">แก้ไขค่า Error ของตัว Set</div></div>
+      </div>
+      <div class="info-box blue"><i class="ti ti-folder" aria-hidden="true"></i><span>โปรแกรมคำนวน: <code>\\mx\CNC\Mori Seiki\Software Tool\Presetter</code></span></div>
+      <div class="steps">
+        <div class="step"><div class="step-num">1</div><div class="step-body"><div class="step-title">ปลอกชิ้นงาน</div><div class="step-detail">นำมีดมาปลอก (ตัด) ชิ้นงานรอบหนึ่ง</div></div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-body"><div class="step-title">วัดและเทียบค่า</div><div class="step-detail">วัดขนาดชิ้นงานที่ปลอกได้ แล้วเทียบกับค่าบนหน้าจอ — หาค่าความต่าง</div></div></div>
+        <div class="step"><div class="step-num">3</div><div class="step-body"><div class="step-title">เปิดโปรแกรมคำนวน</div><div class="step-detail">เปิดโปรแกรม Presetter ที่ path ด้านบน แล้วนำค่าบนเครื่องใส่เข้าไปคำนวน (ระวัง + / −)</div></div></div>
+        <div class="step"><div class="step-num">4</div><div class="step-body"><div class="step-title">เข้าถึง Parameter</div><div class="step-detail">บนเครื่อง: <code>Set</code> → <code>MDI</code> → พิมพ์ <code>95</code> + Enter → จะแสดงค่า Parameter</div></div></div>
+        <div class="step"><div class="step-num">5</div><div class="step-body"><div class="step-title">ใส่ค่าที่คำนวนได้</div><div class="step-detail">นำค่าจากโปรแกรมกลับมาใส่ใน Parameter ของเครื่อง (เช็คให้ตรงค่าที่ถูกต้อง)</div></div></div>
+        <div class="step"><div class="step-num">6</div><div class="step-body"><div class="step-title">บันทึกค่า</div><div class="step-detail">เรียก Set ที่ 1 → เก็บ → เรียก Set ที่ 2 → เก็บ (copy ค่าลง Fanuc Parameter)</div></div></div>
+      </div>
+      <div class="info-box teal"><i class="ti ti-check" aria-hidden="true"></i><span>เสร็จ! ตัว Presetter จะอ่านค่าได้ถูกต้อง</span></div>
+    </div>
+
+    <!-- 7. Parts Catcher -->
+    <div class="section" id="section-parts">
+      <div class="sec-header">
+        <div class="sec-icon blue"><i class="ti ti-hand-grab" aria-hidden="true"></i></div>
+        <div><div class="sec-title">Parts Catcher</div><div class="sec-sub">ที่รองรับชิ้นงาน M73 / M74</div></div>
+      </div>
+      <div class="cards">
+        <div class="card">
+          <div class="card-label">M73</div>
+          <div class="card-val" style="font-size:15px;margin-bottom:4px">Parts Catcher <span class="badge teal">OUT</span></div>
+          <div style="font-size:12px;color:var(--color-text-secondary);margin-top:4px">เรียกที่รองงานมารับ Parts — ชิ้นงานจะตกลงใส่ถาด</div>
+        </div>
+        <div class="card">
+          <div class="card-label">M74</div>
+          <div class="card-val" style="font-size:15px;margin-bottom:4px">Parts Catcher <span class="badge purple">IN</span></div>
+          <div style="font-size:12px;color:var(--color-text-secondary);margin-top:4px">ดึงที่รองงานกลับ — ออกจากโซนตัด</div>
+        </div>
+      </div>
+      <div class="diagram-wrap">
+        <svg viewBox="0 0 580 120" xmlns="http://www.w3.org/2000/svg">
+          <defs><marker id="ar4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+          <!-- CNC zone -->
+          <rect x="30" y="25" width="130" height="60" rx="8" fill="#D3D1C7" stroke="#888780" stroke-width="0.5"/>
+          <text x="95" y="52" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="500" fill="#444441">โซนตัด</text>
+          <text x="95" y="70" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#5F5E5A">Cutting Zone</text>
+          <!-- Arrow M73 OUT -->
+          <line x1="160" y1="42" x2="290" y2="42" stroke="#1D9E75" stroke-width="1.5" marker-end="url(#ar4)"/>
+          <text x="225" y="35" text-anchor="middle" font-size="11" fill="#0F6E56">M73 OUT</text>
+          <!-- Parts Catcher -->
+          <rect x="300" y="25" width="120" height="60" rx="8" fill="#E1F5EE" stroke="#5DCAA5" stroke-width="0.5"/>
+          <text x="360" y="52" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="500" fill="#0F6E56">Parts Catcher</text>
+          <text x="360" y="70" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#1D9E75">รับชิ้นงาน</text>
+          <!-- Arrow M74 IN -->
+          <line x1="420" y1="62" x2="550" y2="62" stroke="#7F77DD" stroke-width="1.5" marker-end="url(#ar4)"/>
+          <text x="485" y="55" text-anchor="middle" font-size="11" fill="#534AB7">M74 IN</text>
+          <!-- Storage -->
+          <rect x="458" y="25" width="90" height="30" rx="6" fill="#EEEDFE" stroke="#AFA9EC" stroke-width="0.5"/>
+          <text x="503" y="40" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#534AB7">เก็บกลับ</text>
+          <text x="290" y="105" text-anchor="middle" font-size="11" fill="var(--color-text-secondary)">ชิ้นงานตกใส่ถาดรองรับโดยอัตโนมัติ</text>
+        </svg>
+      </div>
+    </div>
+
+    <!-- 8. Taper -->
+    <div class="section" id="section-taper">
+      <div class="sec-header">
+        <div class="sec-icon amber"><i class="ti ti-angle" aria-hidden="true"></i></div>
+        <div><div class="sec-title">การปรับงานเตเปอร์</div><div class="sec-sub">กลึงเพลายาว / Taper Turning</div></div>
+      </div>
+      <div class="info-box blue"><i class="ti ti-info-circle" aria-hidden="true"></i><span>ปรับที่ <strong>Tailstock/Center</strong> — ไม่ใช่ปรับโปรแกรม</span></div>
+      <div class="steps">
+        <div class="step"><div class="step-num">1</div><div class="step-body"><div class="step-title">ตรวจสอบปลายงาน</div><div class="step-detail">ตรวจว่าปลายงานใหญ่กว่าหรือเล็กกว่าที่ต้องการ</div></div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-body"><div class="step-title">ปรับค่า X ที่ Center</div><div class="step-detail">ถ้า <strong>ปลายงานใหญ่เกิน</strong> → ปรับค่า X ไปทาง <strong>ลบ (−)</strong><br/>ค่าลบ = ทำให้ปลายงานเล็กลง</div></div></div>
+      </div>
+      <div class="diagram-wrap">
+        <svg viewBox="0 0 580 160" xmlns="http://www.w3.org/2000/svg">
+          <!-- Taper workpiece shape -->
+          <polygon points="60,60 300,45 300,110 60,90" fill="#D3D1C7" stroke="#888780" stroke-width="1"/>
+          <text x="170" y="80" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#444441">เพลางาน (เตเปอร์)</text>
+          <!-- Spindle left -->
+          <rect x="20" y="55" width="40" height="40" rx="4" fill="#EEEDFE" stroke="#AFA9EC" stroke-width="0.5"/>
+          <text x="40" y="75" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#534AB7">Main</text>
+          <!-- Tailstock right -->
+          <rect x="300" y="50" width="50" height="60" rx="4" fill="#FAEEDA" stroke="#EF9F27" stroke-width="0.5"/>
+          <text x="325" y="75" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#854F0B">Center</text>
+          <!-- Ideal line -->
+          <line x1="60" y1="75" x2="300" y2="75" stroke="#1D9E75" stroke-width="1" stroke-dasharray="5 3"/>
+          <text x="170" y="125" text-anchor="middle" font-size="11" fill="#0F6E56">เส้นตรงที่ต้องการ</text>
+          <!-- Arrow showing X- adjustment -->
+          <defs><marker id="ar5" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+          <line x1="360" y1="60" x2="360" y2="95" stroke="#E24B4A" stroke-width="1.5" marker-end="url(#ar5)"/>
+          <text x="395" y="72" text-anchor="start" font-size="11" fill="#A32D2D">ปรับ X−</text>
+          <text x="395" y="86" text-anchor="start" font-size="11" fill="#A32D2D">(เล็กลง)</text>
+          <text x="290" y="148" text-anchor="middle" font-size="11" fill="var(--color-text-secondary)">ปลายใหญ่เกิน → ขยับ Center ด้วยค่า X ลบ</text>
+        </svg>
+      </div>
+    </div>
+
+    <!-- 9. G-Code -->
+    <div class="section" id="section-gcode">
+      <div class="sec-header">
+        <div class="sec-icon blue"><i class="ti ti-code" aria-hidden="true"></i></div>
+        <div><div class="sec-title">G-Code & M-Code Reference</div><div class="sec-sub">คำสั่งที่ใช้บ่อยใน MT2000A1</div></div>
+      </div>
+      <table class="gcode-table">
+        <thead><tr><th>Code</th><th>ความหมาย</th><th>ประเภท</th></tr></thead>
+        <tbody>
+          <tr><td><code>T____</code></td><td>เรียกทูล เช่น T1001</td><td><span class="badge blue">Tool</span></td></tr>
+          <tr><td><code>G361</code></td><td>เปลี่ยนทูล / ปรับแกน B</td><td><span class="badge blue">Tool</span></td></tr>
+          <tr><td><code>G361 B-90.0</code></td><td>เปลี่ยนทูลพร้อมตั้งแกน B ที่ −90°</td><td><span class="badge blue">Tool</span></td></tr>
+          <tr><td><code>G43 H0xx</code></td><td>เรียกค่า Tool Length Offset</td><td><span class="badge teal">Offset</span></td></tr>
+          <tr><td><code>G49</code></td><td>ยกเลิก Tool Length Offset / กลับ Home</td><td><span class="badge teal">Offset</span></td></tr>
+          <tr><td><code>G54</code></td><td>Work Coordinate System หมายเลข 1</td><td><span class="badge purple">WCS</span></td></tr>
+          <tr><td><code>G68.1</code></td><td>เปิด 3D Mode</td><td><span class="badge amber">3D</span></td></tr>
+          <tr><td><code>G69.1</code></td><td>ปิด 3D Mode</td><td><span class="badge amber">3D</span></td></tr>
+          <tr><td><code>M73</code></td><td>Parts Catcher ออก (OUT) รับชิ้นงาน</td><td><span class="badge teal">M-Code</span></td></tr>
+          <tr><td><code>M74</code></td><td>Parts Catcher เข้า (IN) กลับที่เดิม</td><td><span class="badge teal">M-Code</span></td></tr>
+        </tbody>
+      </table>
+      <div class="info-box blue"><i class="ti ti-bulb" aria-hidden="true"></i><span>ค่า D ใน G361: <code>D0.</code> = มิลลิ่ง | <code>D1.</code> = กลึง | <code>D2.</code> = กลึงอีกด้าน</span></div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const sections = ['tool-change','set-tool','wcs','offset','keyway','param','parts','taper','gcode'];
+function goSection(id){
+  sections.forEach(s=>{
+    document.getElementById('section-'+s)?.classList.remove('active');
+    document.getElementById('nb-'+s)?.classList.remove('active');
+  });
+  document.getElementById('section-'+id)?.classList.add('active');
+  document.getElementById('nb-'+id)?.classList.add('active');
+}
+
+// Stepper logic
+const steppers={
+  set:{total:3,cur:0,prefix:'ss'},
+};
+function buildDots(key){
+  const s=steppers[key];
+  const c=document.getElementById(key+'dots');
+  if(!c)return;
+  c.innerHTML='';
+  for(let i=0;i<s.total;i++){
+    const d=document.createElement('div');
+    d.className='stepper-dot'+(i===s.cur?' active':'');
+    c.appendChild(d);
+  }
+}
+function stepNav(key,dir){
+  const s=steppers[key];
+  s.cur=Math.max(0,Math.min(s.total-1,s.cur+dir));
+  for(let i=0;i<s.total;i++){
+    document.getElementById(s.prefix+i)?.classList.toggle('active',i===s.cur);
+  }
+  document.getElementById(s.prefix+'-prev').disabled=s.cur===0;
+  document.getElementById(s.prefix+'-next').disabled=s.cur===s.total-1;
+  buildDots(key);
+}
+buildDots('set');
+</script>
